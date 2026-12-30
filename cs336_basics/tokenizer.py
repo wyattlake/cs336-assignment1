@@ -79,6 +79,7 @@ class Tokenizer:
                                             merge_candidate = (
                                                 pair, new_candidate_merge_idx)
 
+                                # Merge left to right
                                 if merge_candidate:
                                     new_pretoken = []
                                     j = 0
