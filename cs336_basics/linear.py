@@ -1,5 +1,5 @@
 import torch
-import math
+from cs336_basics.init import linear_init
 
 
 class Linear(torch.nn.Module):
@@ -11,11 +11,9 @@ class Linear(torch.nn.Module):
         dtype: torch.dtype | None = None
     ):
         super().__init__()
-        stdev = math.sqrt(2 / (in_features + out_features))
         self.W = torch.nn.Parameter(torch.empty(
             out_features, in_features, device=device, dtype=dtype))
-        torch.nn.init.trunc_normal_(
-            self.W, 0, stdev, - 3 * stdev, 3 * stdev)
+        linear_init(self.W)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return x @ self.W.T
