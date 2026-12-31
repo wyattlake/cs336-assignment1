@@ -18,6 +18,8 @@ from cs336_basics.rope import RoPE
 from cs336_basics.softmax import softmax
 from cs336_basics.attention import dot_product_attention, MHA
 from cs336_basics.transformer import TransformerBlock, Transformer
+from cs336_basics.loss import cross_entropy_logits
+from cs336_basics.optimizers import AdamW
 
 
 def run_linear(
@@ -393,7 +395,8 @@ def run_transformer_lm(
         Float[Tensor, "batch_size sequence_length vocab_size"]: Tensor with the predicted unnormalized
         next-word distribution for each token.
     """
-    model = Transformer(d_model, num_heads, d_ff, vocab_size, context_length, num_layers, rope_theta)
+    model = Transformer(d_model, num_heads, d_ff, vocab_size,
+                        context_length, num_layers, rope_theta)
     model.load_state_dict(weights)
     return model(in_indices)
 
@@ -492,7 +495,7 @@ def run_cross_entropy(
     Returns:
         Float[Tensor, ""]: The average cross-entropy loss across examples.
     """
-    raise NotImplementedError
+    return cross_entropy_logits(inputs, targets)
 
 
 def run_gradient_clipping(parameters: Iterable[torch.nn.Parameter], max_l2_norm: float) -> None:
@@ -511,7 +514,7 @@ def get_adamw_cls() -> Any:
     """
     Returns a torch.optim.Optimizer that implements AdamW.
     """
-    raise NotImplementedError
+    return AdamW
 
 
 def run_get_lr_cosine_schedule(
