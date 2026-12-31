@@ -11,9 +11,9 @@ class Linear(torch.nn.Module):
         dtype: torch.dtype | None = None
     ):
         super().__init__()
-        self.W = torch.nn.Parameter(torch.empty(
+        self.weight = torch.nn.Parameter(torch.empty(
             out_features, in_features, device=device, dtype=dtype))
-        linear_init(self.W)
+        linear_init(self.weight)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return x @ self.W.T
+        return x @ self.weight.T

@@ -10,10 +10,10 @@ class Embedding(torch.nn.Module):
         dtype: torch.dtype | None = None
     ):
         super().__init__()
-        self.embeddings = torch.nn.Parameter(
+        self.weight = torch.nn.Parameter(
             torch.empty(num_embeddings, embedding_dim, device=device, dtype=dtype))
         torch.nn.init.trunc_normal_(
-            self.embeddings, 0, 1, -3, 3)
+            self.weight, 0, 1, -3, 3)
 
     def forward(self, token_ids: torch.Tensor):
-        return self.embeddings[token_ids]
+        return self.weight[token_ids]

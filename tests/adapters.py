@@ -17,6 +17,7 @@ from cs336_basics.activations import swish, SwiGLU
 from cs336_basics.rope import RoPE
 from cs336_basics.softmax import softmax
 from cs336_basics.attention import dot_product_attention, MHA
+from cs336_basics.transformer import TransformerBlock, Transformer
 
 
 def run_linear(
@@ -39,7 +40,7 @@ def run_linear(
     """
 
     linear: Linear = Linear(d_in, d_out)
-    linear.load_state_dict({"W": weights})
+    linear.load_state_dict({"weight": weights})
     return linear(in_features)
 
 
@@ -62,7 +63,7 @@ def run_embedding(
         Float[Tensor, "... d_model"]: Batch of embeddings returned by your Embedding layer.
     """
     embedding: Embedding = Embedding(vocab_size, d_model)
-    embedding.load_state_dict({"embeddings": weights})
+    embedding.load_state_dict({"weight": weights})
     return embedding(token_ids)
 
 
@@ -97,9 +98,9 @@ def run_swiglu(
     # swiglu.w3.weight.data = w3_weight
     swiglu = SwiGLU(d_model, d_ff)
     swiglu.load_state_dict({
-        "W_1": w1_weight,
-        "W_2": w2_weight,
-        "W_3": w3_weight
+        "w1.weight": w1_weight,
+        "w2.weight": w2_weight,
+        "w3.weight": w3_weight
     })
     return swiglu(in_features)
 
@@ -158,10 +159,10 @@ def run_multihead_self_attention(
     """
     mha = MHA(d_model, num_heads)
     mha.load_state_dict({
-        "Q": q_proj_weight,
-        "K": k_proj_weight,
-        "V": v_proj_weight,
-        "O": o_proj_weight
+        "q_proj.weight": q_proj_weight,
+        "k_proj.weight": k_proj_weight,
+        "v_proj.weight": v_proj_weight,
+        "output_proj.weight": o_proj_weight
     })
     return mha(in_features)
 
@@ -206,10 +207,10 @@ def run_multihead_self_attention_with_rope(
     rope = RoPE(theta, d_model // num_heads, max_seq_len)
     mha = MHA(d_model, num_heads, rope)
     mha.load_state_dict({
-        "Q": q_proj_weight,
-        "K": k_proj_weight,
-        "V": v_proj_weight,
-        "O": o_proj_weight
+        "q_proj.weight": q_proj_weight,
+        "k_proj.weight": k_proj_weight,
+        "v_proj.weight": v_proj_weight,
+        "output_proj.weight": o_proj_weight
     })
     return mha(in_features)
 
@@ -307,7 +308,10 @@ def run_transformer_block(
         Float[Tensor, "batch sequence_length d_model"] Tensor with the output of
         running the Transformer block on the input features while using RoPE.
     """
-    raise NotImplementedError
+    rope = RoPE(theta, d_model // num_heads, max_seq_len)
+    block = TransformerBlock(d_model, num_heads, d_ff, rope)
+    block.load_state_dict(weights)
+    return block(in_features)
 
 
 def run_transformer_lm(
@@ -389,7 +393,9 @@ def run_transformer_lm(
         Float[Tensor, "batch_size sequence_length vocab_size"]: Tensor with the predicted unnormalized
         next-word distribution for each token.
     """
-    raise NotImplementedError
+    model = Transformer(d_model, num_heads, d_ff, vocab_size, context_length, num_layers, rope_theta)
+    model.load_state_dict(weights)
+    return model(in_indices)
 
 
 def run_rmsnorm(
@@ -414,7 +420,7 @@ def run_rmsnorm(
     """
 
     norm: RMSNorm = RMSNorm(d_model, eps)
-    norm.load_state_dict({"g": weights})
+    norm.load_state_dict({"weight": weights})
     return norm(in_features)
 
 
