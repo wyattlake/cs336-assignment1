@@ -2,6 +2,9 @@ import pickle
 from typing import Self, Iterable, Iterator
 import regex as re
 from cs336_basics.bpe import PAT
+import argparse
+import array
+import numpy as np
 
 
 class Tokenizer:
@@ -112,7 +115,29 @@ class Tokenizer:
 
 
 if __name__ == "__main__":
-    tokenizer = Tokenizer.from_files(
-        "output/vocab.pkl", "output/merges.pkl", ["<|endoftext|>"])
+    parser = argparse.ArgumentParser(
+        description="Tokenize and save a dataset",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
 
-    print(tokenizer.encode("hello world"))
+    parser.add_argument("--in_path", type=str,
+                        default="data/TinyStoriesV2-GPT4-train.txt", help="Path to file to load")
+    parser.add_argument("--out_path", type=str, default="data/tinystories_train.npy",
+                        help="token ids saved with np.save")
+    parser.add_argument("--vocab_path", type=str, default="output/vocab.pkl",
+                        help="pickled vocab from train_bpe")
+    parser.add_argument("--merges_path", type=str, default="output/merges.pkl",
+                        help="pickled merges from train_bpe")
+    args = parser.parse_args()
+
+    tokenizer = Tokenizer.from_files(
+        args.vocab_path, args.merges_path, ["<|endoftext|>"])
+
+    # array("H") stores unsigned 16-bit ints: 2 bytes per id instead of ~36 in a Python list
+    ids = array.array("H")
+    with open(args.in_path, encoding="utf-8") as f:
+        for token_id in tokenizer.encode_iterable(f):
+            ids.append(token_id)
+
+    # np.frombuffer views the array's memory without copying it
+    np.save(args.out_path, np.frombuffer(ids, dtype=np.uint16))

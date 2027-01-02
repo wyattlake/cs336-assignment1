@@ -21,7 +21,8 @@ from cs336_basics.transformer import TransformerBlock, Transformer
 from cs336_basics.loss import cross_entropy_logits
 from cs336_basics.optimizers import AdamW
 from cs336_basics.lr import cosine_with_warmup_lr
-from cs336_basics.misc import gradient_clipping
+from cs336_basics.misc import gradient_clipping, load_checkpoint, save_checkpoint
+from cs336_basics.data import get_batch
 
 
 def run_linear(
@@ -463,7 +464,7 @@ def run_get_batch(
         is the sampled input sequences, and the second tuple item is the corresponding
         language modeling labels.
     """
-    raise NotImplementedError
+    return get_batch(dataset, batch_size, context_length, device)
 
 
 def run_softmax(in_features: Float[Tensor, " ..."], dim: int) -> Float[Tensor, " ..."]:
@@ -563,7 +564,7 @@ def run_save_checkpoint(
             we've completed.
         out (str | os.PathLike | BinaryIO | IO[bytes]): Path or file-like object to serialize the model, optimizer, and iteration to.
     """
-    raise NotImplementedError
+    return save_checkpoint(model, optimizer, iteration, out)
 
 
 def run_load_checkpoint(
@@ -584,7 +585,7 @@ def run_load_checkpoint(
     Returns:
         int: the previously-serialized number of iterations.
     """
-    raise NotImplementedError
+    return load_checkpoint(src, model, optimizer)
 
 
 def get_tokenizer(
