@@ -8,12 +8,16 @@ def save_checkpoint(
         model: torch.nn.Module,
         optimizer: torch.optim.Optimizer,
         iteration: int,
-        out: str | os.PathLike | typing.BinaryIO | typing.IO[bytes]):
+        out: str | os.PathLike | typing.BinaryIO | typing.IO[bytes],
+        config: dict | None = None):
     state_dict = {
         "model": model.state_dict(),
         "optimizer": optimizer.state_dict(),
         "iteration": iteration
     }
+    # the run's settings (e.g. vars(args)), so the model can be rebuilt without re-entering them
+    if config is not None:
+        state_dict["config"] = config
     torch.save(state_dict, out)
 
 

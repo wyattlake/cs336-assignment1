@@ -37,7 +37,8 @@ def train(
     val_iters: int,
     checkpoint_every: int,
     out_dir: str | os.PathLike | None,
-    device_str: str
+    device_str: str,
+    config: dict | None = None,
 ):
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
@@ -89,12 +90,12 @@ def train(
 
         if (it + 1) % checkpoint_every == 0 and out_dir is not None:
             save_checkpoint(transformer, optimizer, it,
-                            os.path.join(out_dir, f"ckpt_{it}.pt"))
+                            os.path.join(out_dir, f"ckpt_{it}.pt"), config)
             print(f"{it} Checkpoint saved")
 
     if out_dir and max_iters % checkpoint_every != 0:
         save_checkpoint(transformer, optimizer, max_iters - 1,
-                        os.path.join(out_dir, f"ckpt_{max_iters - 1}.pt"))
+                        os.path.join(out_dir, f"ckpt_{max_iters - 1}.pt"), config)
         print(f"{max_iters - 1} Checkpoint saved")
 
 
@@ -173,4 +174,5 @@ if __name__ == "__main__":
     print(f"device={args.device_str}  steps={args.max_iters:,}  tokens={tokens:,}  "
           f"warmup={args.warmup_iters}  cosine_cycle={args.cosine_cycle_iters}")
 
-    train(**vars(args))
+    config = dict(vars(args))
+    train(**config, config=config)
